@@ -7,3 +7,6 @@ YCS_ledger_*.csv
 *.zip
 *.duckdb
 *.parquet
+
+data/processed/
+*.duckdb.wal
