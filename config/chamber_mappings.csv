@@ -1,0 +1,8 @@
+raw_chamber_norm,chamber_id,chamber_label,is_known_chamber
+1,1,Chamber 1,true
+2,2,Chamber 2,true
+ch-2,2,Chamber 2,true
+3,3,Chamber 3,true
+4,4,Chamber 4,true
+iv,4,Chamber 4,true
+,UNKNOWN,Unknown chamber,false

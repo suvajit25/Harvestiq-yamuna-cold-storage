@@ -1,0 +1,8 @@
+raw_market_norm,market_std,benchmark_market,agmarknet_market_name,is_in_scope
+agra,Agra,Agra,Agra,true
+agra mandi,Agra,Agra,Agra,true
+farrukhabad,Farrukhabad,Farrukhabad,Farrukhabad,true
+direct,Direct,Agra,Agra,true
+azadpur,Azadpur,,,false
+gate,Gate,Agra,Agra,true
+,Gate,Agra,Agra,true

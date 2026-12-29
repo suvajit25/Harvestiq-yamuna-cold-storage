@@ -1,0 +1,7 @@
+raw_buyer_norm,buyer_key,buyer_name_std,is_merged_alias
+bihar buyer - patna,BUYER_BIHAR_PATNA,Bihar buyer - Patna,false
+chips factory (haryana),BUYER_CHIPS_FACTORY_HARYANA,Chips factory (Haryana),false
+delhi azadpur agent,BUYER_DELHI_AZADPUR_AGENT,Delhi Azadpur agent,false
+gupta traders,BUYER_GUPTA_TRADERS,Gupta Traders,false
+agra mandi - gupta traders,BUYER_GUPTA_TRADERS,Gupta Traders,true
+kolkata potato co,BUYER_KOLKATA_POTATO_CO,Kolkata Potato Co,false
