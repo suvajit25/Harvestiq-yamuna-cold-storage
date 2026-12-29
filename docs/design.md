@@ -1,10 +1,12 @@
 # HarvestIQ Design Document: Yamuna Cold Storage (Release 1.0)
 
-Dec 23, 2026 · Project team: Sarthak Rane, Suvajit Palta, Mandeep Kaur, Rudraksh Bhadane.
+Dec 18, 2026 · Project team: Sarthak Rane, Suvajit Palta, Mandeep Kaur, Rudraksh Bhadane.
+
+**Unit of quantity: quintal (Qtl, 100 kg)**, as the client's requirements state (R5). Other units found in the twelve monthly files, in raw lines: Bags (1,481 lines; 1 bag = 50 kg = 0.5 quintal) and Kg (263 lines; 1 kg = 0.01 quintal). Quintal itself is used on 737 lines. No tonnes appear. The conversion is written once, in `sql/10_quantity_to_quintal.sql`; the rule is in `docs/rules/quantity_units.md`.
 
 ## 1. Summary for the client
 
-This document sets out how we will answer one question for Yamuna Cold Storage: was buying and storing potato last year worth it? We ask for the Director’s written approval before the build goes past the first slice (all twelve files loaded with counts reconciled, plus one month of public prices).
+This document sets out how we will answer one question for Yamuna Cold Storage: was buying and storing potato last year worth it? We ask for the Director’s written approval before the build goes past the first slice (all twelve files loaded with counts reconciled, plus one month of public prices, due 22 December 2026).
 
 - **Data:** 2,481 ledger rows in twelve monthly files (December 2025 to November 2026), joined to daily Agra and Farrukhabad potato prices from Agmarknet.
 - **Every row accounted for:** each row ends as loaded, loaded with a stated correction, or set aside with a reason. From a first pass over the files we expect to set aside 63 rows (49 exact duplicates and 14 test entries) and load 2,418.
@@ -41,7 +43,7 @@ The files hold 2,481 rows and match the count in the requirements document. A fi
 | RATE | Under 100 on 559 rows (per kg); otherwise per quintal | all | Rate under 100 is per kg, multiplied by 100 |
 | AMOUNT | Matches quantity times rate within 2% on 2,379 rows; the rest are off by about 10% or by a factor of 10 | 87 (after test rows) | Keep as received, flag, report the difference |
 | PAY\_DATE | Blank on 189 rows; impossible dates such as 2026-01-32 on 106; before the transaction date on 16 | 311 | Invalid dates become empty with a flag; delay not computed for them |
-| PARTY\_CODE | Blank on 80 rows (63 purchases, 17 sales); some farmer codes carry two spellings of name. Buyer codes T1 to T5 do not line up with buyer names: every buyer name appears under every code | 80 | Fill farmer codes from name and mobile where they match one code, else a new code; key buyers by normalised name (client decision) |
+| PARTY\_CODE | Blank on 80 rows (63 purchases, 17 sales). Buyer codes T1 to T5 do not line up with buyer names: every buyer name appears under every code | 80 | Fill a blank farmer code only when name and mobile match exactly one existing code (57 of 63 purchase lines); otherwise make a new code F9001 upwards (6 lines); key buyers by normalised name (client decision) |
 | MARKET | Sales: Agra, AGRA, Agra Mandi (338), Direct (124), Azadpur (133), Farrukhabad (119); purchases: Gate or blank | all | Map spellings; Direct is compared with Agra (client decision); Azadpur needs a decision |
 | CHAMBER | 1, 2, 3, 4, Ch-2, IV, blank | 355 blank | Map Ch-2 to 2 and IV to 4 (client confirmed); blank stays unknown |
 | Duplicates | Exact copies of another row | 49 | Set aside, listed |
@@ -102,7 +104,7 @@ Each raw line gets exactly one fate in ledger\_disposition, and for every file t
 
 1. **Exact duplicate:** a line identical in every column to an earlier line is set aside; the first copy is kept. Expected: 49 lines.
 2. **Test row:** party name Test, Demo or test entry, with quantity 1. Set aside and listed. Expected: 14 lines after duplicates (15 in the raw files, one of them also a duplicate). Each test line shares its transaction number with a real line, which is loaded.
-3. **Loaded with a stated correction:** a value is changed or blanked by a named rule. The rules are: an impossible payment date is blanked (104 lines); a blank farmer code is filled from name and mobile, or given a new code (63 lines); a payment date before the transaction date is flagged (16 lines). Buyers are keyed by name, so a blank buyer code needs no correction.
+3. **Loaded with a stated correction:** a value is changed or blanked by a named rule. The rules are: an impossible payment date is blanked (104 lines); a blank farmer code is filled from name and mobile, or given a new code (63 lines: 57 filled, 6 new codes); a payment date before the transaction date is flagged (16 lines). Buyers are keyed by name, so a blank buyer code needs no correction.
 4. **Loaded:** everything else. Spelling, date-format and unit changes are mapping rules, counted in the data quality note by rule but not as corrections of the client’s data.
 
 A failed run-stopping check (section 7) stops the run, as the requirements ask. A line that breaks a row rule is not allowed to stop the run: it is flagged or set aside with its reason, and we expect no set-asides beyond rules 1 and 2 until the client answers the open points.
@@ -242,7 +244,7 @@ Acceptance item 3 is met by a lot view: for potato bought in March and sold in S
 
 ## 10. Privacy, targets and plan
 
-**Privacy.** The ledger holds farmers’ names and mobile numbers. They stay in the raw files, which are kept out of version control, and appear nowhere else: not in tables after raw, the dashboard, the report, logs, screenshots or the repository. Farmers are identified by code only. A blank code is filled by matching name and mobile to an existing code, or by a new code made with a secret key that is not stored in the repository. An automated test scans every output and log for names and mobile numbers and fails the build if it finds one.
+**Privacy.** The ledger holds farmers’ names and mobile numbers. They stay in the raw files, which are kept out of version control, and appear nowhere else: not in tables after raw, the dashboard, the report, logs, screenshots or the repository. Farmers are identified by code only. A blank code is filled only when name and mobile match exactly one existing code; otherwise the line gets a new code in the series F9001 upwards, numbered in order of first appearance, so every run gives the same codes. Villages are kept in the raw files only. Log messages name the file, line and rule and never print a row value; a logging filter masks mobile numbers and names as a second safety net. A search script (`scripts/check_no_personal_data.py`) looks for every farmer name, mobile number and village from the raw files in all logs, outputs and repository files, and fails the build if it finds one.
 
 **Measurable targets** (to agree with the client)
 
@@ -328,7 +330,7 @@ A status note goes to the client every Friday by 6 pm. Work is in one repository
 | | For Yamuna Cold Storage and Agro Pvt. Ltd. | For the project team |
 | --- | --- | --- |
 | Name | Rakesh Agarwal | |
-| Designation | Director |
+| Designation | Director | Team Lead |
 | Signature | | |
 | Date | | |
 
