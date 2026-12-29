@@ -8,3 +8,6 @@ YCS_ledger_*.csv
 *.duckdb
 *.parquet
 data/staging/
+data/processed/
+*.duckdb.wal
+.harvestiq_hmac_key

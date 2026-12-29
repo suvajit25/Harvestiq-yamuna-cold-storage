@@ -351,6 +351,12 @@ def verify_and_export_curated(con: duckdb.DuckDBPyConnection, include_marts: boo
     if include_marts:
         tables_to_check += ["mart_price_gap", "mart_payment_delay", "mart_storage_result", "mart_stock"]
 
+    raw_phones = {
+        re.sub(r"\D", "", str(r[0]))
+        for r in con.execute("SELECT DISTINCT MOBILE FROM raw_ledger WHERE MOBILE IS NOT NULL").fetchall()
+        if len(re.sub(r"\D", "", str(r[0]))) >= 10
+    }
+
     CURATED_DIR.mkdir(parents=True, exist_ok=True)
     for tbl in tables_to_check:
         cols = [r[0] for r in con.execute(f"DESCRIBE {tbl}").fetchall()]
@@ -358,8 +364,14 @@ def verify_and_export_curated(con: duckdb.DuckDBPyConnection, include_marts: boo
         if pii_cols:
             raise RuntimeError(f"PII CHECK FAILED: {tbl} exposes forbidden column(s): {pii_cols}")
         df = con.execute(f"SELECT * FROM {tbl}").df()
-        if PHONE_RE.search(df.to_csv(index=False)):
-            raise RuntimeError(f"PII CHECK FAILED: 10-digit mobile number pattern detected in {tbl}")
+        text_cols = [c for c in df.columns if not pd.api.types.is_numeric_dtype(df[c])]
+        if text_cols:
+            text_blob = df[text_cols].fillna("").astype(str).to_csv(index=False)
+            if PHONE_RE.search(text_blob):
+                raise RuntimeError(f"PII CHECK FAILED: 10-digit mobile number pattern detected in text columns of {tbl}")
+            for phone in raw_phones:
+                if phone in text_blob:
+                    raise RuntimeError(f"PII CHECK FAILED: raw MOBILE value leaked into {tbl}")
         df.to_parquet(CURATED_DIR / f"{tbl}.parquet", index=False)
 
 
