@@ -1,0 +1,12 @@
+raw_grade_norm,grade_std,benchmark_stat,is_assumed,is_unclassified
+gulla,Gulla,max,false,false
+big,Gulla,max,false,false
+bada,Gulla,max,false,false
+large,Gulla,max,true,false
+medium,Medium,modal,false,false
+gola,Medium,modal,false,false
+mid,Medium,modal,true,false
+kirri,Kirri,min,false,false
+small,Kirri,min,false,false
+chhatta,Kirri,min,false,false
+seed size,unclassified,,true,true

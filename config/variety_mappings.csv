@@ -1,0 +1,11 @@
+raw_variety_norm,variety_std,variety_detail,is_uncertain_variety
+pukhraj,Pukhraj,Pukhraj,false
+kufri pukhraj,Pukhraj,Pukhraj,false
+bahar,Bahar,Bahar,false
+kufri bahar,Bahar,Bahar,false
+chipsona,Chipsona,Chipsona,false
+kufri chipsona,Chipsona,Chipsona,false
+chipsona-1,Chipsona,Chipsona,false
+3797,Chipsona,3797,false
+3797?,Chipsona,3797,true
+safed,Safed,Safed,false
