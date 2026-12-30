@@ -41,9 +41,12 @@ Project team: Sarthak Rane, Suvajit Palta, Mandeep Kaur, Rudraksh Bhadane.
 | A-16 | Sales not covered by opening stock plus purchases are not given a cost. They are shown on their own line and left out of the storage result. | Sales exceed purchases by 44,600 quintal; a cost would have to be invented. | Applied |
 | A-17 | When Agra reports more than one variety on a day, the variety most often reported is used. | Needed until the client chooses. | Open point 3 |
 | A-18 | "From purchase month until sale month" counts both months. A lot sold in September is in September's stock. | The client's rule D-05 does not say if the sale month is included. | Applied |
-| A-19 | A blank farmer code is filled from name and mobile when they match one existing code, else a new code is made with a secret key kept out of the repository. | Farmers appear as codes only. | Applied |
+| A-19 | A blank farmer code is filled only when name and mobile match exactly one existing code (names alone are not enough: 181 names cover 413 codes). Otherwise the line gets a generated code F9001 upwards, one per distinct name and mobile, numbered in order of first appearance. | Farmers appear as codes only; the numbering depends only on the input files, so runs repeat. This replaces the earlier idea of a secret key. | Applied |
 | A-20 | CEDA Agri Market Data is the main source for public prices; the Agmarknet portal and data.gov.in fill gaps and check numbers. | LogicVeda delivery note LV/DEL/NOTE/2026-151. | Applied |
 | A-21 | All ledger lines are own-account trade. | The requirements exclude farmers' rent; purchases occur in every month, so this needs confirming. | Open point 2 |
+| A-22 | The village column is kept in the raw files only and is not carried into any clean table. | The task treats an address as personal data, and a village is address-level. | Applied |
+| A-23 | The clean data has one quantity column, qty_qtl, in quintal. Bags are derived in the marts as quintal x 2 when the chamber cost needs them. The raw QTY, UNIT and BAGS columns stay in raw_ledger. | BRD R5; one unit in the clean data. | Applied |
+| A-24 | Personal data is checked by a search script over logs, outputs and repository files, using the names, mobile numbers and villages in the raw files. Log messages never print a row value. | Acceptance item 6; Annexure A.4. | Applied |
 
 ## Buyer mapping, old codes to normalised names (D-08)
 
